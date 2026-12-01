@@ -1,54 +1,128 @@
-# *Student-Buddy*
+# Student Buddy
 
-# Learn with AI - Your personal study Application, to visualize, to summarize and gain the concept at glance using AI. 
+A **study web app** that turns a paragraph into something easier to learn: a picture of the concept, a short summary, a grammar pass, or a set of practice questions.
 
-# Inspiration:
+Flask · HTML/CSS · the [Genr.ai](https://genr.ai/) circuit API
 
-- Today's world requires every individual to have knowledge of all educational fields like science, economics, history, art, etc. But is it really possible to learn all the educational terms in such short schooling time, when one requires to use the concepts in the real world to have real experience, we should learn efficiently.
+[![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-2-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 
-- To make the education and learning process efficient. 
+---
 
-- To provide fun and stress free learning.
+## Why this project
 
-- With the advances in AI to exploit the capability of generative AI.
+Long notes are hard to revise from. Student Buddy keeps the student on one site and sends the text they paste to a generative API, then shows the result on the same page. The idea is a personal study desk: see it, shorten it, clean the writing, then quiz yourself.
 
-- As we see the growth in digital learning and students getting acclimatize to use online platform to study concepts, this web application is based on using AI to make learning simple 💯 
+---
 
+## What you can do
 
-# What it does:
+| Tool | Route | What happens |
+| --- | --- | --- |
+| Home | `/` | Landing page with the four tools and the team |
+| Concept visualization | `/visualize` | The text becomes an image prompt, then a 512×512 picture (`stable-diffusion-2`, one image) |
+| Summarization | `/summarize` | The paragraph is shortened to about **15 words** |
+| Grammar | `/grammar` | The paragraph is rewritten with grammar corrections |
+| Questions | `/questions` | Up to **20** questions are generated from the text |
 
-- This AI powered web application helps in Learning by providing some services -
+Each tool page is a form. The field is posted as `video_url` even though the content is pasted text, not a video link. Temperature is `0` on every call.
 
-- This AI tool makes tough concept and difficult terms easy to understand by providing a pictorial representation of the concept description. It converts the textual explanation of concept or any definition to create a picture or diagram.
+The home page also describes **Coding Katta** (translate code, estimate complexity). Those two buttons are placeholders (`href="#"`). There is no route for them in `app.py`.
 
-- The other AI function helps in getting short notes and makes the long paragraphs and time taking texts easy to learn.
+---
 
-- More AI powered educational tools like get help in coding by having a tool to translate programming language, get complexity of code, getting grammar correction and suggestion, And other AI tool to get questions generated from the content text provided.
+## How a request moves
 
-# How we built it:
+```text
+Browser form
+    │
+    ▼
+Flask route in app.py
+    │
+    ▼
+POST https://v1.genr.ai/api/circuit-element/<tool>
+    │
+    ├── correct-grammar
+    ├── summarize
+    ├── generate-prompt  →  generate-image
+    └── generate-questions
+    │
+    ▼
+JSON "output" rendered in the template
+    text tools → a textarea
+    visualize  → an <img>
+```
 
-- Choosing a generative AI API
-- Defining Use case for Web application
-- Setting up development environment
-- Integrating API with Web Flask
-- Deploying the Application
+Visualization is two calls. `generate_prompt` turns the description into a prompt. `generate_image` sends that prompt to Stable Diffusion and the page displays the returned image URL.
 
-# Challenges we ran into:
-- Integrating many API and multiple files to Web application.
-- Handling multiple files together.
-- Deploying model and integrating with flask.
+If the API does not return HTTP 200, the view receives `None` and the output box stays empty.
 
-# Accomplishments that we are proud of:
-- We were able to achieve the solution we planned to make for creating the Web application which works based on generative AI.
-- These AI powered Application  can make Learning super efficient. And prove to be a real assistant for education.
+---
 
-# What we learned:
-- Generative AI working and its application
-- How are REST APIs made
-- To integrate the API and Web Application
-- Deploying Web application and model.
+## Repository map
 
-# What's next for Student Buddy:
+| Path | Role |
+| --- | --- |
+| `app.py` | Flask app and the four API clients |
+| `templates/index2.html` | Landing page |
+| `templates/visualize.html` | Concept form and image |
+| `templates/summarize.html` | Summary form |
+| `templates/grammar.html` | Grammar form |
+| `templates/questions.html` | Question form |
+| `static/style/` | Page CSS |
+| `static/js/app.js` | Menu, marquee, scroll animations |
+| `static/images/` | Landing art, GIFs, team photos |
+| `requirements.txt` | Pinned Flask and `requests` |
 
-- Generative AI is proving to shape AI trend and give rise to many industry based on AI powered application. We believe our idea to solve many learning problems and provide a tool which can make learning efficient, more importantly reduce stress of students.
-- To achieve it and scale the product we believe a live web application based on secure server can be made and a final service based product can be launched in market for use of consumers. This model can be based on subscription service.
+---
+
+## Tech stack
+
+- **App:** Python, Flask, Jinja templates
+- **Front end:** HTML, CSS, a small vanilla JS file
+- **AI:** remote Genr.ai endpoints (grammar, summary, prompt, image, questions)
+- **Image model named in the request:** `stable-diffusion-2`
+
+No model is trained or stored in this repo. The app is a client of that API.
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/avinashdhakne/Student-Buddy.git
+cd Student-Buddy
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
+
+`requirements.txt` pins Flask 2.2.3 and requests 2.28.2. The Genr.ai host must be reachable from your machine. Those endpoints are called with no API key in this code; if the provider now requires a key, the tools will not return text until that call is updated.
+
+---
+
+## Team
+
+Built at Vishwakarma Institute of Technology, Pune.
+
+| Name | Department (as listed on the site) |
+| --- | --- |
+| Avinash Dhakne | Computer Science and Engineering |
+| Hrishikesh Dhale | Instrumentation and Control Engineering |
+| Sachin Dhamne | Computer Science and Engineering |
+
+---
+
+## Author
+
+**Avinash Dhakne**  
+GitHub: [@avinashdhakne](https://github.com/avinashdhakne)
+
+---
+
+## License
+
+No license file is currently attached. Add an **MIT** (or similar) `LICENSE` if you want others to reuse the project.
